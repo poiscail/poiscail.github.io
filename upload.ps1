@@ -47,6 +47,6 @@ foreach ($f in Get-ChildItem $videos -Filter *.mp4 | Sort-Object Name) {
     if ($status -in 'SEND_TO_USER_INBOX', 'PUBLISH_COMPLETE', 'FAILED') { break }
   }
   "$($f.Name) -> $status"
-  if ($status -ne 'FAILED') { Add-Content $log $f.Name }
+  if ($status -ne 'FAILED') { Add-Content $log $f.Name; New-Item -ItemType Directory -Force "$videos\envoyees" | Out-Null; Move-Item $f.FullName "$videos\envoyees\" -Force }
 }
 "Fini."
