@@ -3,6 +3,8 @@
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
+Start-Transcript -Append -Path "$dir\log.txt" | Out-Null
+New-Item -ItemType Directory -Force "$dir\videos" | Out-Null
 $cfg = @{}; Get-Content "$dir\secrets.env" | ForEach-Object { if ($_ -match '^([^=]+)=(.*)$') { $cfg[$matches[1]] = $matches[2] } }
 $tok = Get-Content "$dir\tokens.json" -Raw | ConvertFrom-Json
 $API = 'https://open.tiktokapis.com/v2'
@@ -50,3 +52,4 @@ foreach ($f in Get-ChildItem $videos -Filter *.mp4 | Sort-Object Name) {
   if ($status -ne 'FAILED') { Add-Content $log $f.Name; New-Item -ItemType Directory -Force "$videos\envoyees" | Out-Null; Move-Item $f.FullName "$videos\envoyees\" -Force }
 }
 "Fini."
+Stop-Transcript | Out-Null
